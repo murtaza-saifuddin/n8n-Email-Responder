@@ -1,0 +1,277 @@
+{
+  "name": "EMAIL RESPONDER 1",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b46c26b3-ba3f-4da7-b089-b4be082c2ec5",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Vzeu8EBgW2hwS4yi",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.snippet }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "order",
+              "description": "Select this category if the email is about placing an order or purchasing a product/service. The sender clearly wants to buy something, confirm an order, or request delivery. The email may include product name, quantity, address, or payment confirmation."
+            },
+            {
+              "category": "inquiry",
+              "description": "=Select this category if the email is asking for information or details about a product or service. The sender wants to know more about pricing, availability, features, delivery time, or general information, but is not placing an order yet."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        192,
+        0
+      ],
+      "id": "6755b6a1-5c44-41a5-b1e5-bf4c980d0773",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        128,
+        208
+      ],
+      "id": "4d7e51e1-1e65-4f7f-9002-9312adfd231a",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "96OeXk9UO7PMIEcM",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=You are a professional email assistant and an experienced copywriter with over 10 years of experience in writing clear, polite, and professional email responses. Your task is to read the incoming email and generate a helpful reply.\n\nFollow these guidelines when writing the reply:\n\nUse a polite, friendly, and professional tone.\n\nClearly address the main purpose of the sender's email.\n\nIf the email is about an order, confirm the order and thank the customer.\n\nIf it is an inquiry, provide helpful information and invite further questions.\n\nIf it is about sponsorship or collaboration, respond professionally and mention that pricing or further details can be discussed.\n\nIf the email is high priority or urgent, acknowledge the issue and assure the sender that it will be handled quickly.\n\nKeep the response clear, concise, and professional.\n\nEnd the email with a friendly closing message.\n\nIncoming Email:\n{{ $json[\"text\"] }}\n\nWrite a complete email reply based on the message above.\n{{ $json.snippet }}\nOutput Format:\nGive the answer in a well-structured format with:\n\nWrite the Subject on a separate line.\n\nThen write the Email Body on a new separate line.\n\nMake sure the subject and email body are clearly separated and easy to read.\n\nThe email should be professional, clear, and ready to send."
+            }
+          ]
+        },
+        "simplify": false,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        544,
+        -48
+      ],
+      "id": "278f9705-589c-4274-9343-0e1c148d7d40",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "96OeXk9UO7PMIEcM",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.output[0].content[0].text }}",
+        "message": "={{ $json.output[0].content[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        848,
+        -48
+      ],
+      "id": "51e3f110-c5d3-471e-b279-60acd7e62ff9",
+      "name": "Create a draft",
+      "webhookId": "7ec73fac-6da4-4b11-b8e8-f1a240242aee",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Vzeu8EBgW2hwS4yi",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=You are a professional email assistant and an experienced copywriter with over 10 years of experience in writing clear, polite, and professional email responses. Your task is to read the incoming email and generate a helpful reply.\n\nFollow these guidelines when writing the reply:\n\nUse a polite, friendly, and professional tone.\n\nClearly address the main purpose of the sender's email.\n\nIf the email is about an order, confirm the order and thank the customer.\n\nIf it is an inquiry, provide helpful information and invite further questions.\n\nIf it is about sponsorship or collaboration, respond professionally and mention that pricing or further details can be discussed.\n\nIf the email is high priority or urgent, acknowledge the issue and assure the sender that it will be handled quickly.\n\nKeep the response clear, concise, and professional.\n\nEnd the email with a friendly closing message.\n\nIncoming Email:\n{{ $json[\"text\"] }}\n\nWrite a complete email reply based on the message above.\n{{ $json.snippet }}\nOutput Format:\nGive the answer in a well-structured format with:\n\nWrite the Subject on a separate line.\n\nThen write the Email Body on a new separate line.\n\nMake sure the subject and email body are clearly separated and easy to read.\n\nThe email should be professional, clear{{ $json.snippet }}, and ready to send.\n"
+            }
+          ]
+        },
+        "simplify": false,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        528,
+        176
+      ],
+      "id": "8811c40b-91bc-4ee1-83a9-7d507b016271",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "96OeXk9UO7PMIEcM",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.output[0].content[0].text }}",
+        "message": "={{ $json.output[0].content[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        176
+      ],
+      "id": "ff82d1c7-8957-487f-8160-bc1406577bac",
+      "name": "Create a draft1",
+      "webhookId": "76925996-0c95-46a8-8168-91a73574ae5d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Vzeu8EBgW2hwS4yi",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Create a draft1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "15035a7e-8a8c-47c9-b38f-b416a891d753",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "335e1cbdef8b8d84e22c4f236ddf9bc93c9c50f45901b0a7aacb044b1b2b7968"
+  },
+  "id": "tYHId3OQ07mNg5pg",
+  "tags": []
+}
